@@ -40,6 +40,7 @@ THEMES = {
         "grad": ("#0071e3", "#0d9488"),  # Apple blue -> teal
         "ramp": ("#0071e3", "#3d8ef0", "#73adf6", "#a4cafa", "#8e8e93", "#aeaeb2", "#c7c7cc", "#dcdce1"),
         "glow": 0.55,
+        "halo": (0.30, 0.52),  # card backdrop glow, breathing low/high
     },
     "dark": {
         "panel": "#16181d",
@@ -56,6 +57,7 @@ THEMES = {
         "grad": ("#2997ff", "#2dd4bf"),  # bright blue -> aqua
         "ramp": ("#2997ff", "#4fa6ff", "#7cbcff", "#a9d3ff", "#8e8e93", "#6e6e73", "#55565c", "#3f4046"),
         "glow": 0.35,
+        "halo": (0.38, 0.66),
     },
 }
 
@@ -152,31 +154,28 @@ def pulse(cx: float, cy: float, r: float, color: str) -> str:
     )
 
 
-def border_flow(uid: str, x: float, y: float, w: float, h: float, r: float, a: str, b: str,
-                delay: float, period: float = 9.0):
-    """A thin blue gradient light that slowly travels around a rounded rect's edge
-    (Apple-Intelligence style, kept subtle). Returns (defs, body, css).
+def glow_backdrop(uid: str, x: float, y: float, w: float, h: float, r: float, a: str, b: str,
+                  delay: float, lo: float, hi: float, period: float = 7.0, blur: float = 8.0, dy: float = 5.0):
+    """A soft blue-to-teal glow behind a rounded rect, like a coloured drop shadow that
+    slowly breathes (opacity lo <-> hi). Returns (defs, body, css); put `body` *behind* the
+    element it lights, and leave at least 2*blur + dy of empty canvas around that element or
+    the glow is clipped at the image edge.
 
-    It's a single dash on the outline, moved with stroke-dashoffset; at rest it simply sits
-    as a short accent arc, so nothing depends on the animation running."""
-    import math
-    per = 2 * (w + h - 4 * r) + 2 * math.pi * r
-    dash = per * 0.22
+    At rest it is just a static soft shadow, so nothing depends on the animation running."""
+    pad = blur * 3
     defs = (
-        f'<linearGradient id="bf{uid}" x1="0" y1="0" x2="1" y2="1">'
+        f'<linearGradient id="gl{uid}" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>'
-        f'<filter id="bfg{uid}" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>'
+        f'<filter id="glf{uid}" filterUnits="userSpaceOnUse" x="{x - pad:.1f}" y="{y + dy - pad:.1f}" '
+        f'width="{w + 2 * pad:.1f}" height="{h + 2 * pad:.1f}"><feGaussianBlur stdDeviation="{blur}"/></filter>'
     )
-    shape = f'x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r:.1f}" fill="none"'
-    dash_attr = f'stroke-dasharray="{dash:.1f} {per - dash:.1f}" stroke-linecap="round"'
     body = (
-        f'<rect class="bf{uid}" {shape} stroke="url(#bf{uid})" stroke-width="4" opacity=".35" '
-        f'filter="url(#bfg{uid})" {dash_attr}/>'
-        f'<rect class="bf{uid}" {shape} stroke="url(#bf{uid})" stroke-width="1.6" opacity=".9" {dash_attr}/>'
+        f'<rect class="gl{uid}" x="{x:.1f}" y="{y + dy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r:.1f}" '
+        f'fill="url(#gl{uid})" filter="url(#glf{uid})" opacity="{hi}"/>'
     )
     css = (
-        f".bf{uid}{{animation:bf{uid} {period}s linear {delay:.2f}s infinite}}"
-        f"@keyframes bf{uid}{{from{{stroke-dashoffset:0}}to{{stroke-dashoffset:-{per:.1f}}}}}"
+        f".gl{uid}{{animation:gl{uid} {period}s ease-in-out {delay:.2f}s infinite}}"
+        f"@keyframes gl{uid}{{0%,100%{{opacity:{lo}}}50%{{opacity:{hi}}}}}"
     )
     return defs, body, css
 

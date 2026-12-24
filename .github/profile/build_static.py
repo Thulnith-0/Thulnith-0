@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import content as C
-from design import (MONO, W, chip, esc, border_flow, google_dots, icon, panel, pulse, shifting_gradient, svg,
+from design import (MONO, W, chip, esc, glow_backdrop, google_dots, icon, panel, pulse, shifting_gradient, svg,
                     text, text_width, wrap, write_pair)
 
 OUT = Path(__file__).resolve().parents[2] / "assets"
@@ -94,15 +94,15 @@ SECTIONS = {
 # --------------------------------------------------------------------------- project cards
 
 CARD_W, CARD_H = 433, 286
+GLOW_M = 22  # empty canvas around a card so its backdrop glow isn't clipped
 
 
 def project(p, idx=0):
     def render(t, mode):
         w, h, x = CARD_W, CARD_H, 28
-        gd, gb, gc = border_flow("p", 1, 1, w - 2, h - 2, 21.5, *t["grad"], 1.2 + idx * 0.7, 10)
+        gd, gb, gc = glow_backdrop("p", 0, 0, w, h, 22, *t["grad"], 1.2 + idx * 0.9, *t["halo"], period=7.5)
         body = [
             f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="22" fill="{t["card"]}" stroke="{t["panel_line"]}"/>',
-            gb,
             f'<g class="f d1">{text(x, 44, p["area"].upper(), 11.5, t["accent"], 700, spacing=1.6)}</g>',
         ]
         # status pill, top right; public ones get a Material-style live dot
@@ -135,7 +135,9 @@ def project(p, idx=0):
             chips.append(s)
             cx += cw + 8
         body.append(f'<g class="f d4">{"".join(chips)}</g>')
-        return svg(w, h, "".join(body), f'{p["name"]} ({p["kind"]}): {p["desc"]}', gc, gd)
+        m = GLOW_M
+        return svg(w + 2 * m, h + 2 * m, f'<g transform="translate({m} {m})">' + gb + "".join(body) + "</g>",
+                   f'{p["name"]} ({p["kind"]}): {p["desc"]}', gc, gd)
 
     return render
 
@@ -185,9 +187,10 @@ def social(item, idx=0):
             + icon(ic, pad, (h - size) / 2, size, fg)
             + text(pad + size + 8, h / 2 + fs * 0.36, name, fs, fg, 600)
         )
-        a, b = ("#7cc4ff", "#ffffff") if mode == "light" else (t["accent"], "#0071e3")
-        gd, gb, gc = border_flow("s", 1.5, 1.5, w - 3, h - 3, (h - 3) / 2, a, b, 1 + idx * 0.4, 7)
-        return svg(round(w), h, body + gb, name, gc, gd)
+        m = 14  # canvas margin for the backdrop glow
+        gd, gb, gc = glow_backdrop("s", 0, 0, w, h, h / 2, *t["grad"], 1 + idx * 0.6, *t["halo"],
+                                   period=6.5, blur=5, dy=3)
+        return svg(round(w + 2 * m), h + 2 * m, f'<g transform="translate({m} {m})">' + gb + body + "</g>", name, gc, gd)
 
     return render
 
@@ -321,13 +324,12 @@ def marquee(t, mode):
 
 
 def footer(t, mode):
-    h = 110
+    h = 84
     body = (
         f'<line x1="0" y1="1" x2="{W}" y2="1" stroke="{t["line"]}"/>'
-        + f'<g class="f d1">{google_dots(W / 2 - 19.5, 52, 4, 13)}</g>'
-        + f'<g class="f d2">{text(W / 2, 88, "Designed and built by Thulnith Perera. Cards refresh every 12 hours.", 13, t["text3"], 500, anchor="middle")}</g>'
+        + f'<g class="f d1">{google_dots(W / 2 - 19.5, 50, 4, 13)}</g>'
     )
-    return svg(W, h, body, "Designed and built by Thulnith Perera")
+    return svg(W, h, body, "Footer")
 
 
 # --------------------------------------------------------------------------- README
@@ -409,7 +411,7 @@ f'<p align="center">{pic("snake", "Contribution snake", live=True)}</p>',
         + " ".join(link(url, pic(f"social/{ic}", f"{name}: {handle}", None)) for ic, name, handle, url in C.SOCIALS)
         + "</p>",
         "",
-        f'<p align="center">{pic("footer", "Designed and built by " + C.NAME)}</p>',
+        f'<p align="center">{pic("footer", "")}</p>',
         "",
     ]
     return "\n".join(out)
