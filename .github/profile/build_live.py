@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import content as C
-from design import W, border_flow, esc, panel, pulse, svg, text, text_width, wrap, write_pair
+from design import W, esc, glow_backdrop, panel, pulse, svg, text, text_width, wrap, write_pair
 
 API = "https://api.github.com/graphql"
 
@@ -916,8 +916,8 @@ def badges_card(badges: list[dict]):
             d = 0.25 + i * 0.16
             ring = TIER_COLORS.get(b["tier"] or "", t["line"])
             defs.append(f'<clipPath id="bc{i}"><circle cx="{cx:.1f}" cy="{cy}" r="{r}"/></clipPath>')
-            gd, gb, gc = border_flow(f"b{i}", cx - r - 5, cy - r - 5, 2 * r + 10, 2 * r + 10, r + 5,
-                                     *t["grad"], 1.5 + i * 0.6, 8)
+            gd, gb, gc = glow_backdrop(f"b{i}", cx - r - 5, cy - r - 5, 2 * r + 10, 2 * r + 10, r + 5,
+                                       *t["grad"], 1.5 + i * 0.7, *t["halo"], period=7.5)
             defs.append(gd)
             css.append(gc)
             if b["img"]:
@@ -943,10 +943,11 @@ def badges_card(badges: list[dict]):
             tier_label = (b["tier"] or "").capitalize()
             body.append(
                 f'<g class="bd" style="animation-delay:{d:.2f}s">'
+                + gb +
                 f'<circle class="ha" style="animation-delay:-{i * 1.2:.2f}s" cx="{cx:.1f}" cy="{cy}" r="{r + 11}" '
                 f'fill="none" stroke="{ring if b["tier"] else t["accent"]}" stroke-width="6" opacity=".12"/>'
                 f'<circle cx="{cx:.1f}" cy="{cy}" r="{r + 5}" fill="{t["chip"]}" stroke="{ring}" stroke-width="2"/>'
-                + art + gb + chip + "</g>"
+                + art + chip + "</g>"
                 + f'<g class="f" style="animation-delay:{d + 0.35:.2f}s">'
                 + text(cx, cy + r + 40, b["name"], 15, t["text"], 700, anchor="middle", spacing=-0.2)
                 + "".join(text(cx, cy + r + 60 + k * 16, ln, 11.5, t["text2"], 500, anchor="middle")

@@ -25,8 +25,10 @@ This repo is Thulnith's GitHub profile (`README.md` renders on github.com/Thulni
   Other collaborators' commits do not.
 - **Look:** premium Apple/Google style, light and dark versions of every image, calm
   motion. **No purple anywhere**: the accent is a blue-to-teal gradient
-  (`design.THEMES[*]["grad"]`). No light-sweep "shine"; the card effect is a subtle
-  gradient border flow (`design.border_flow`).
+  (`design.THEMES[*]["grad"]`). No light-sweep "shine" and no animated edge/border
+  lines (they read as "AI-looking"); the card effect is a soft blue-to-teal glowing
+  shadow behind each card that slowly breathes (`design.glow_backdrop`). The footer
+  carries no credit or refresh-interval text.
 - **Snake:** follows real Snake rules (grid moves, no reversing, walls, no self-collision,
   +1 per meal) and must eat every active square.
 - Never commit tokens. The stats token is the `PROFILE_TOKEN` repo secret (fine-grained,
